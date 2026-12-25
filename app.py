@@ -771,10 +771,17 @@ try:
     _SHAPE = True
 except Exception:
     _SHAPE = False
+def font_path(f):
+    """Font 'fonts' folder mein ho ya app.py ke saath; na mile to reportlab ka apna font, taaki app band na ho."""
+    for p in (os.path.join(HERE, "fonts", f), os.path.join(HERE, f)):
+        if os.path.exists(p):
+            return p
+    import reportlab
+    return os.path.join(os.path.dirname(reportlab.__file__), "fonts", "Vera.ttf" if f in ("DejaVuSans.ttf", "NotoSansDevanagari-Regular.ttf") else "VeraBd.ttf")
 for _n, _f in (("DV", "DejaVuSans.ttf"), ("DVB", "DejaVuSans-Bold.ttf"), ("ABK", "ArchivoBlack.ttf"), ("MTX", "Montserrat-ExtraBold.ttf"),
                ("HI", "NotoSansDevanagari-Regular.ttf"), ("HIB", "NotoSansDevanagari-Bold.ttf")):
     if _n not in pdfmetrics.getRegisteredFontNames():
-        _p = os.path.join(HERE, "fonts", _f)
+        _p = font_path(_f)
         pdfmetrics.registerFont(TTFont(_n, _p))
 _HI_FILE = {"HI": "NotoSansDevanagari-Regular.ttf", "HIB": "NotoSansDevanagari-Bold.ttf"}
 
@@ -787,7 +794,7 @@ def _hi_glyphs(s, f):
     if len(_HB) > 3000:
         _HB.clear()
     if ("font", f) not in _HB:
-        with open(os.path.join(HERE, "fonts", _HI_FILE[f]), "rb") as fh:
+        with open(font_path(_HI_FILE[f]), "rb") as fh:
             face = _uhb.Face(_uhb.Blob(fh.read()))
         _HB[("font", f)] = (_uhb.Font(face), face.upem)
     font, upem = _HB[("font", f)]
