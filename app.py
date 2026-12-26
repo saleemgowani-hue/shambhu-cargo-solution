@@ -1140,7 +1140,7 @@ def draw_lr(c, d, top, COPY=""):
     for lab, yl, sz, bold, v in (("Total Basic Freight", 221.3, 9.3, 1, d.get("freight")), ("Service Charge", 233.8, 8.6, 0, d.get("svc")),
                                  ("Loading Charges & Unloading Charge", 246.6, 8.6, 0, d.get("load")),
                                  ("Other Charges", 282, 8.6, 0, d.get("other")), ("Subtotal", 295.6, 9.3, 1, t["total"]),
-                                 ("Total Freight", 310, 10.5, 1, t["total"]), ("Advance Paid", 323, 8.6, 0, d.get("advance")),
+                                 ("Total Freight", 310.5, 12.5, 1, t["total"]), ("Advance Paid", 323, 8.6, 0, d.get("advance")),
                                  ("Remaining Payable Amount", 337.4, 10.5, 1, t["bal"])):
         f = "DVB" if bold else "DV"
         T(660, yl, lab, sz, f, DARK if bold else (.25, .25, .25), "r")
@@ -1999,7 +1999,7 @@ def make_bill_pdf(d, b):
         BAND(aw_top, tx_top); L(X0, aw_top, X1, aw_top)
         KV(X0 + 6, aw_top + 10, "Amount Chargeable (in words)", amount_words(grand), X1 - X0 - 60, 7.5)
         T(X1 - 6, aw_top + 10, "E. & O.E", 7.3, "Helvetica-BoldOblique", "r")
-        tot_b, tot_t = aw_top, aw_top - 16
+        tot_b, tot_t = aw_top, aw_top - 24   # Total line oonchi (bada font)
 
         # ---------- items ----------
         CX = [X0, 38, 84, 336, 384, 436, 500, X1]
@@ -2035,14 +2035,14 @@ def make_bill_pdf(d, b):
         L(X0, tot_t, X1, tot_t)
         for xv in CX[1:-1]:
             L(xv, y4, xv, tot_b)
-        T(CX[3] - 6, tot_t + 11, "Total", 8, B, "r", col=NAVY)
-        T((CX[4] + CX[5]) / 2, tot_t + 11, qty_total(blines) if len(blines) > 1 else b.get("qty"), 8, B, "c", maxw=CX[5] - CX[4] - 4)
-        gs = inr(grand); gsz = 9.5
+        T(CX[3] - 6, tot_t + 17.5, "TOTAL", 14, B, "r", col=NAVY)
+        T((CX[4] + CX[5]) / 2, tot_t + 16.5, qty_total(blines) if len(blines) > 1 else b.get("qty"), 10, B, "c", maxw=CX[5] - CX[4] - 4)
+        gs = inr(grand); gsz = 13.5
         while tw(gs, B, gsz) + gsz + 8 > X1 - CX[6] - 6 and gsz > 6:
             gsz -= 0.5
         gw = tw(gs, B, gsz)
-        T(X1 - 5, tot_t + 11.5, gs, gsz, B, "r")
-        _rupee(c, X1 - 5 - gw - gsz, Y(tot_t + 11.5), gsz - 1)
+        T(X1 - 5, tot_t + 17, gs, gsz, B, "r")
+        _rupee(c, X1 - 5 - gw - gsz, Y(tot_t + 17), gsz - 1)
 
         # bahar ka border
         c.setStrokeColorRGB(*LINE); c.setLineWidth(1.0); c.rect(X0, Y(FOOT), X1 - X0, FOOT - 38)
